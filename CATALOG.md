@@ -16,7 +16,7 @@ Current detailed coverage includes five joining-process records (including HackP
 
 ## Design review expansion (schema v4)
 
-All 66 previous records are preserved. Four organizations were added: 46LIVE, Blue & White Society, Penn State Powerlifting, and Oriana Singers. Only 46LIVE and Blue & White Society currently have explicitly verified THON involvement. The legacy `Service & THON` interest tag alone does not establish THON participation. A THON-only quiz retrieves only positively verified THON records.
+All 66 previous records are preserved. Four organizations were added: 46LIVE, Blue & White Society, Penn State Powerlifting, and Oriana Singers. Only 46LIVE and Blue & White Society currently have explicitly verified THON involvement. The legacy `Service` interest tag alone does not establish THON participation. A THON-only quiz retrieves only positively verified THON records.
 
 Every organization now has `verifiedDetails` with these keys: `discover`, `website`, `weeklyHours`, `meetings`, `size`, `atmosphere`, `experience`, `joining`, `thon`, `costs`. Unknown fields are `null`. Known entries have `{value, text, source, verifiedAt}`. Descriptions, categories and editorial interest tags remain separate. A Discover URL is never generated from a name: only previously sourced direct links are populated. Verified third-party website/social URLs require an official PSU source establishing their association; none are guessed.
 

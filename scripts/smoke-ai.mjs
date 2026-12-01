@@ -9,7 +9,7 @@ const profiles = {
   thon: {motivation:['Give back / community service','Make friends / social'],college:'Engineering',majorRelated:'No',interests:['THON'],hours:'2-5 hours',freeDays:['Friday'],size:'No preference',vibe:2,experience:'None, beginner welcome',budget:'Free only'},
   engineering: {motivation:['Build my resume / career','Learn a new skill'],interests:['Engineering & tech','Science & research'],college:'Engineering',major:'Aerospace Engineering',majorRelated:'Yes',hours:'2-5 hours',freeDays:['Tuesday'],size:'No preference',vibe:3,experience:'Some',budget:'Up to $25'},
   music: {motivation:['Explore a hobby','Make friends / social'],interests:['Arts & music'],college:'Arts & Architecture',majorRelated:"Doesn't matter",hours:'2-5 hours',freeDays:['Friday'],size:'No preference',vibe:1,experience:'None, beginner welcome',budget:'Free only'},
-  service: {motivation:['Give back / community service','Connect with my culture or identity'],interests:['Service & THON','Cultural & international','Politics & advocacy'],college:'Liberal Arts',majorRelated:'No',hours:'5-10 hours',freeDays:['Saturday'],size:'No preference',vibe:3,experience:'Some',budget:'Up to $25'},
+  service: {motivation:['Give back / community service','Connect with my culture or identity'],interests:['Service','Cultural & international','Politics & advocacy'],college:'Liberal Arts',majorRelated:'No',hours:'5-10 hours',freeDays:['Saturday'],size:'No preference',vibe:3,experience:'Some',budget:'Up to $25'},
 };
 const selectedName=process.argv.find(a=>a.startsWith('--profile='))?.slice(10);
 if(selectedName&&!profiles[selectedName])throw new Error('Unknown synthetic profile');

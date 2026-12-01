@@ -563,7 +563,7 @@
       "interestTags": [
         "Engineering & tech",
         "Cultural & international",
-        "Service & THON"
+        "Service"
       ],
       "motivationTags": [
         "Build my resume / career",
@@ -1093,7 +1093,7 @@
       "category": "Arts & music",
       "interestTags": [
         "Arts & music",
-        "Service & THON"
+        "Service"
       ],
       "motivationTags": [
         "Explore a hobby",
@@ -1158,9 +1158,9 @@
       "id": "farm",
       "name": "Student Farm Club at University Park",
       "campus": "University Park",
-      "category": "Service & THON",
+      "category": "Service",
       "interestTags": [
-        "Service & THON",
+        "Service",
         "Science & research",
         "Outdoors & fitness"
       ],
@@ -1224,9 +1224,9 @@
       "id": "food-recovery",
       "name": "Food Recovery Network at Penn State",
       "campus": "University Park",
-      "category": "Service & THON",
+      "category": "Service",
       "interestTags": [
-        "Service & THON",
+        "Service",
         "Health & wellness"
       ],
       "motivationTags": [
@@ -1286,9 +1286,9 @@
       "id": "poverty",
       "name": "Students United Against Poverty",
       "campus": "University Park",
-      "category": "Service & THON",
+      "category": "Service",
       "interestTags": [
-        "Service & THON",
+        "Service",
         "Politics & advocacy"
       ],
       "motivationTags": [
@@ -1351,7 +1351,7 @@
       "category": "Politics & advocacy",
       "interestTags": [
         "Politics & advocacy",
-        "Service & THON"
+        "Service"
       ],
       "motivationTags": [
         "Give back / community service",
@@ -1896,7 +1896,7 @@
       "category": "Cultural & international",
       "interestTags": [
         "Cultural & international",
-        "Service & THON"
+        "Service"
       ],
       "motivationTags": [
         "Give back / community service",
@@ -3191,9 +3191,9 @@
       "id": "legal-brigades",
       "name": "Global Brigades Legal Empowerment Chapter",
       "campus": "University Park",
-      "category": "Service & THON",
+      "category": "Service",
       "interestTags": [
-        "Service & THON",
+        "Service",
         "Politics & advocacy"
       ],
       "motivationTags": [
@@ -4492,10 +4492,10 @@
       "id": "blue-white",
       "name": "Blue & White Society",
       "campus": "University Park",
-      "category": "Service & THON",
+      "category": "Service",
       "interestTags": [
         "THON",
-        "Service & THON"
+        "Service"
       ],
       "motivationTags": [
         "Make friends / social",
@@ -6985,7 +6985,7 @@
       "category": "Business & entrepreneurship",
       "interestTags": [
         "Business & entrepreneurship",
-        "Service & THON"
+        "Service"
       ],
       "motivationTags": [
         "Give back / community service",

@@ -5,7 +5,7 @@ const base=process.argv.find(a=>a.startsWith('--url='))?.slice(6)||'http://127.0
 const profiles={
  engineering:{motivation:['Build my resume / career','Learn a new skill'],interests:['Engineering & tech','Science & research'],college:'Engineering',major:'Aerospace Engineering',majorRelated:'Yes',hours:'2-5 hours',freeDays:['Tuesday'],size:'No preference',vibe:3,experience:'Some',budget:'Up to $25'},
  music:{motivation:['Explore a hobby','Make friends / social'],interests:['Arts & music'],college:'Arts & Architecture',majorRelated:"Doesn't matter",hours:'2-5 hours',freeDays:['Friday'],size:'No preference',vibe:1,experience:'None, beginner welcome',budget:'Free only'},
- service:{motivation:['Give back / community service','Connect with my culture or identity'],interests:['Service & THON','Cultural & international','Politics & advocacy'],college:'Liberal Arts',majorRelated:'No',hours:'5-10 hours',freeDays:['Saturday'],size:'No preference',vibe:3,experience:'Some',budget:'Up to $25'}
+ service:{motivation:['Give back / community service','Connect with my culture or identity'],interests:['Service','Cultural & international','Politics & advocacy'],college:'Liberal Arts',majorRelated:'No',hours:'5-10 hours',freeDays:['Saturday'],size:'No preference',vibe:3,experience:'Some',budget:'Up to $25'}
 };
 assert.equal((await fetch(base)).status,200);
 assert.equal((await fetch(base+'/.env.local')).status,404);

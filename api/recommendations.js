@@ -2,10 +2,14 @@ import { RequestError, validateAnswers, recommend } from '../lib/recommendations
 import { allowRequest } from '../lib/rate-limit.js';
 import {admitAI} from '../lib/ai-admission.js';
 import {deterministicResult,reliableRecommendations} from '../lib/reliable-recommendations.js';
+import {emailTicket} from '../lib/email-delivery.js';
 export default async function handler(req, res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Type','application/json');
-  const send = (status, body) => { res.statusCode=status; res.end(JSON.stringify(body)); };
+  const send = (status, body) => {
+    if (status === 200 && body.recommendations) body = { ...body, emailTicket: emailTicket(body) };
+    res.statusCode=status; res.end(JSON.stringify(body));
+  };
   if (req.method !== 'POST') { res.setHeader('Allow','POST'); return send(405,{error:'Use POST.'}); }
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(415,{error:'Use application/json.'});
   if (req.headers['sec-fetch-site'] === 'cross-site') return send(403,{error:'Cross-site requests are not allowed.'});

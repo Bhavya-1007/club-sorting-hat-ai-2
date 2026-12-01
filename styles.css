@@ -161,12 +161,12 @@ main.wrap { flex: 1; padding-top: 1.5rem; padding-bottom: 2rem; }
 
 .field { display: flex; flex-direction: column; gap: .3rem; }
 .field label { font-weight: 600; color: var(--navy-dark); }
-select, input[type="search"] {
+select, input[type="search"], input[type="email"] {
   font: inherit; color: var(--text); background: #fff;
   min-height: 48px; padding: .6rem .8rem; border: 2px solid var(--border); border-radius: var(--radius-sm);
   width: 100%;
 }
-select:hover, input[type="search"]:hover { border-color: var(--navy); }
+select:hover, input[type="search"]:hover, input[type="email"]:hover { border-color: var(--navy); }
 
 .slider-field { background: #fff; border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; }
 .slider-value { display: block; font-size: 1.25rem; font-weight: 700; color: var(--navy); margin: .25rem 0 .5rem; }
@@ -269,6 +269,13 @@ input[type="range"] { width: 100%; height: 44px; accent-color: var(--navy); curs
 
 .results-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .results-actions .btn { flex: 1 1 180px; }
+
+.email-panel { margin: 1.25rem 0; padding: 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.email-fields { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.email-fields .field { flex: 1 1 240px; min-width: 0; }
+.email-fields input { width: 100%; }
+.email-fields .btn { flex: 1 1 220px; }
+#email-status { margin: .75rem 0 0; }
 
 .feedback-bar {
   position: sticky; bottom: 0; z-index: 5; margin-top: 1.5rem;

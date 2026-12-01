@@ -6,7 +6,7 @@ import {budgetWarning,preferenceWarnings,modelFacts} from '../lib/club-details.j
 import {normalizeRecord,mergeCatalog} from '../lib/import-catalog.js';
 const answers={motivation:['Give back / community service'],interests:['THON'],budget:'Free only'};
 test('ten questions retain original positions; THON and optional budgets validate',()=>{
- assert.equal(questions.length,10);assert.equal(questions[3].max,3);assert.ok(questions[3].options.includes('THON'));
+ assert.equal(questions.length,10);assert.equal(questions[3].max,undefined);assert.ok(questions[3].options.includes('THON'));
  assert.equal(questions[9].id,'budget');assert.equal(questions[9].required,false);
  assert.deepEqual(questions.filter((q,i)=>i!==3&&i!==9).map(q=>q.id),['motivation','college','majorRelated','hours','freeDays','size','vibe','experience']);
  for(const budget of questions[9].options)assert.equal(validateAnswers({answers:{...answers,budget}}).budget,budget);

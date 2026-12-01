@@ -4,10 +4,9 @@
     {
       "id": "motivation",
       "type": "multi",
-      "max": 2,
       "required": true,
-      "text": "What is your main reason for joining a club?",
-      "hint": "Pick up to 2.",
+      "text": "What are your reasons for joining a club?",
+      "hint": "Pick all that apply.",
       "options": [
         "Build my resume / career",
         "Explore a hobby",
@@ -57,10 +56,9 @@
     {
       "id": "interests",
       "type": "multi",
-      "max": 3,
       "required": true,
-      "text": "Pick up to 3 interest areas.",
-      "hint": "Pick up to 3.",
+      "text": "What are your interest areas?",
+      "hint": "Pick all that apply.",
       "options": [
         "Engineering & tech",
         "Business & entrepreneurship",
@@ -68,7 +66,7 @@
         "Media & writing",
         "Outdoors & fitness",
         "Gaming",
-        "Service & THON",
+        "Service",
         "Cultural & international",
         "Faith & spirituality",
         "Politics & advocacy",

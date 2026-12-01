@@ -5,7 +5,7 @@ import { allowRequest } from '../lib/rate-limit.js';
 import handler from '../api/recommendations.js';
 const engineering={motivation:['Build my resume / career','Learn a new skill'],interests:['Engineering & tech','Science & research'],college:'Engineering',majorRelated:'Yes',experience:'None, beginner welcome',hours:'2-5 hours',vibe:3};
 const music={motivation:['Explore a hobby','Make friends / social'],interests:['Arts & music'],majorRelated:"Doesn't matter",vibe:1};
-const service={motivation:['Give back / community service','Learn a new skill'],interests:['Service & THON','Politics & advocacy'],majorRelated:'No',college:'Engineering'};
+const service={motivation:['Give back / community service','Learn a new skill'],interests:['Service','Politics & advocacy'],majorRelated:'No',college:'Engineering'};
 test('catalog contains 20+ sourced University Park organizations, no invented logistics',()=>{
  assert.ok(catalog.length>=20); assert.equal(new Set(catalog.map(c=>c.id)).size,catalog.length);
  for(const c of catalog){ assert.equal(c.campus,'University Park'); assert.ok(!/placeholder/i.test(JSON.stringify(c))); assert.match(new URL(c.source).hostname,/(^|\.)psu\.edu$/); assert.match(new URL(c.officialUrl).hostname,/(^|\.)psu\.edu$/); assert.match(c.verifiedAt,/^2026-11-(17|18)$/); assert.ok(c.description&&c.facts.length); assert.equal(c.nextEvent,null); assert.equal(c.weeklyHours,null); assert.deepEqual(c.meetingDays,[]); for(const tag of c.interestTags)assert.ok(questions.find(q=>q.id==='interests').options.includes(tag)); }
@@ -15,6 +15,22 @@ test('all ten questions supported; answers strictly validated',()=>{
  for(const answers of [{},{...engineering,interests:['Invented']},{...engineering,vibe:6},{...engineering,contact:['SMS']},{...engineering,extra:'injection'},{...engineering,motivation:['Learn a new skill','Learn a new skill']}]) assert.throws(()=>validateAnswers({answers}));
  assert.equal(studentProfile(engineering).responses.length,10);
 });
+test('all checkbox options can be selected together and still return recommendations',async()=>{
+ const answers={...engineering};
+ for(const q of questions.filter(q=>q.type==='multi')) {
+  assert.equal(q.max,undefined);
+  answers[q.id]=[...q.options];
+ }
+ assert.deepEqual(validateAnswers({answers}),answers);
+ const result=await recommend(answers,{apiKey:''});
+ assert.ok(result.recommendations.length>0);
+ assert.ok(result.recommendations.every(r=>Number.isFinite(r.score)));
+ const serviceAnswers=validateAnswers({answers:{motivation:['Give back / community service'],interests:['Service']}});
+ const matches=fallbackRecommendations(retrieveCandidates(catalog,serviceAnswers),serviceAnswers);
+ assert.ok(matches.length>0);
+ assert.ok(matches.every(r=>r.club.interestTags.includes('Service')));
+});
+
 test('three profiles produce meaningfully different grounded fallback rankings',async()=>{
  const results=[];
  for(const profile of [engineering,music,service]){const r=await recommend(profile,{apiKey:''});assert.equal(r.mode,'fallback');assert.match(r.message,/Non-AI/);assert.ok(r.recommendations.length>=3&&r.recommendations.length<=8);results.push(r.recommendations);}

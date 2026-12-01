@@ -4,6 +4,9 @@
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "dist",
   "functions": {
+    "api/email-recommendations.js": {
+      "maxDuration": 20
+    },
     "api/recommendations.js": {
       "maxDuration": 40,
       "includeFiles": "{clubs,questions}.json"

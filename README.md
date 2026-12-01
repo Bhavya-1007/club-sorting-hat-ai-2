@@ -1,5 +1,11 @@
 # Club Sorting Hat
 
+## Email recommendations
+
+The results page lets users email the current ranked matches, scores, explanations, and official links without rerunning AI. Set `RESEND_API_KEY`, `EMAIL_FROM` (a sender on your verified Resend domain), and `EMAIL_SIGNING_SECRET` (at least 32 random characters) in the server environment. For Vercel, also configure the existing Upstash Redis settings. Restart the local server or redeploy after setting these values, then take a new quiz. See [Resend's sending documentation](https://resend.com/docs/api-reference/emails/send-email).
+
+When unconfigured, the email form explains that delivery is unavailable. Email tickets expire after 24 hours and are signed to prevent client edits to email content. Resend idempotency keys prevent duplicate sends for the same results and address. Limits are three attempts per IP per ten-minute window, three per recipient per UTC day, and 100 globally per UTC day. Production fails closed if Redis is unavailable. Recipient addresses are hashed in rate-limit keys; addresses and email content are sent to Resend for delivery and are not saved in an application database. Provider acceptance is reported as submitted for delivery, not confirmed inbox delivery. No real email is sent by the automated tests.
+
 Release behavior and deployment steps: [RELEASE.md](RELEASE.md). Groq outages and exhausted AI capacity now return clearly labeled deterministic results; paid AI is disabled if shared production controls are missing.
 
 The active provider is Groq, using `https://api.groq.com/openai/v1/chat/completions` and `GROQ_MODEL=openai/gpt-oss-20b`. The `openai/` model namespace identifies the model publisher; requests and the API key go to Groq. The backend no longer reads OpenAI credentials. [Groq documents this model's structured-output support](https://console.groq.com/docs/structured-outputs).

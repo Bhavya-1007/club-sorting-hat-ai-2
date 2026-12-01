@@ -82,6 +82,18 @@
       <p id="recommendation-status" class="mode-notice" role="status"></p>
       <p id="score-note" class="status"></p>
       <p class="catalog-note">Source-verified listings, not confirmed current recruitment. Meeting times, weekly commitment and eligibility may be unknown; check the official page before joining.</p>
+      <form id="email-form" class="email-panel" hidden>
+        <h3>Email your recommendations</h3>
+        <p id="email-help" class="status">Get all your matches, explanations, and official club links in your inbox. Your email address and saved matches are shared with our email delivery service to send this message.</p>
+        <div class="email-fields">
+          <div class="field">
+            <label for="recommendation-email">Your email address</label>
+            <input id="recommendation-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" aria-describedby="email-help" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="email-submit">Email my recommendations</button>
+        </div>
+        <p id="email-status" class="status" role="status" aria-live="polite"></p>
+      </form>
       <div class="test-tools" id="test-tools" hidden>
         <button type="button" class="btn btn-secondary btn-small" id="copy-summary">Copy session summary</button>
         <span id="copy-status" class="status" aria-live="polite"></span>

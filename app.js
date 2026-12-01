@@ -22,6 +22,8 @@ let browseOffset = 0;
 let browseNextOffset = null;
 let browseTimer = null;
 let catalogMeta = {};
+let currentEmailTicket = null;
+let emailRequestController = null;
 
 const TEST_MODE = new URLSearchParams(window.location.search).get('test') === '1';
 
@@ -150,6 +152,10 @@ function showLoadError(error) {
    ========================================================================== */
 
 function startQuiz() {
+  emailRequestController?.abort();
+  currentEmailTicket = null;
+  $('#email-form').reset();
+  $('#email-form').hidden = true;
   requestVersion++;
   requestController?.abort();
   state.results = [];
@@ -190,7 +196,6 @@ function renderQuestion() {
   $('#skip-btn').hidden = Boolean(q.required);
   $('#next-btn').textContent = number === total ? 'See my matches' : 'Next';
 
-  if (q.type === 'multi') enforceMax(q);
   state.timing.enteredAt = performance.now();
   $('#question-title').focus({ preventScroll: true });
 }
@@ -223,21 +228,9 @@ function onChoiceChange(q, inputType) {
     state.answers[q.id] = checked ? checked.value : undefined;
   } else {
     state.answers[q.id] = inputs.filter(input => input.checked).map(input => input.value);
-    enforceMax(q);
   }
   state.skipped.delete(q.id);
   $('#question-error').textContent = '';
-}
-
-// For multi-select questions with a "max", disable the remaining boxes once the limit is hit.
-function enforceMax(q) {
-  if (!q.max) return;
-  const inputs = [...document.querySelectorAll(`#question-body input[name="${q.id}"]`)];
-  const count = inputs.filter(input => input.checked).length;
-  inputs.forEach(input => { if (!input.checked) input.disabled = count >= q.max; });
-  $('#question-status').textContent = count >= q.max
-    ? `You've picked ${q.max}. Uncheck one to change your picks.`
-    : '';
 }
 
 function renderSelect(q, saved) {
@@ -373,6 +366,11 @@ async function finishQuiz() {
     });
     $('#recommendation-status').textContent = payload.message;
     $('#score-note').textContent = payload.scoreNote;
+    currentEmailTicket = payload.emailTicket || null;
+    $('#email-form').hidden = state.results.length === 0;
+    $('#email-submit').disabled = !currentEmailTicket;
+    $('#recommendation-email').disabled = !currentEmailTicket;
+    $('#email-status').textContent = currentEmailTicket ? '' : 'Email delivery is not available yet. You can still open and save the official club links below.';
     syncFilterControls();
     renderResults();
     $('#results-filters').open = window.matchMedia('(min-width: 640px)').matches;
@@ -387,6 +385,33 @@ async function finishQuiz() {
     $('#recommendation-error').textContent = error.name === 'AbortError' ? 'The request timed out. Try again or browse the verified clubs.' : error.message;
     $('#retry-recommendations').focus();
   } finally { clearTimeout(timeout); if(version===requestVersion)requestController=null; }
+}
+
+async function emailRecommendations(event) {
+  event.preventDefault();
+  if (!currentEmailTicket || emailRequestController || !$('#email-form').reportValidity()) return;
+  const ticket = currentEmailTicket;
+  const controller = new AbortController();
+  emailRequestController = controller;
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  $('#email-submit').disabled = true;
+  $('#email-status').textContent = 'Sending your recommendations…';
+  try {
+    const response = await fetch('/api/email-recommendations', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+      body: JSON.stringify({ email: $('#recommendation-email').value.trim(), ticket }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'Email could not be sent. Please try again.');
+    if (currentEmailTicket === ticket) $('#email-status').textContent = payload.message;
+  } catch (error) {
+    if (currentEmailTicket === ticket) $('#email-status').textContent = error.name === 'AbortError'
+      ? 'Delivery could not be confirmed in time. Please try again; duplicate requests will not send another copy.' : error.message;
+  } finally {
+    clearTimeout(timeout);
+    if (emailRequestController === controller) emailRequestController = null;
+    if (currentEmailTicket === ticket) $('#email-submit').disabled = false;
+  }
 }
 
 function matchesFilters(club, filters) {
@@ -593,6 +618,7 @@ async function copySummary() {
    ========================================================================== */
 
 function bindEvents() {
+  $('#email-form').addEventListener('submit', emailRecommendations);
   $('#retry-recommendations').addEventListener('click', finishQuiz);
   $('#loading-browse').addEventListener('click', openBrowse);
   $('#start-btn').addEventListener('click', startQuiz);
