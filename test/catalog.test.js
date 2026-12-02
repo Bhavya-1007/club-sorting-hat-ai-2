@@ -32,7 +32,7 @@ test('imports parse quoted CSV, reject invalid provenance/duplicates and prevent
 });
 test('complete profile retains skipped questions and optional aerospace major',()=>{
  const answers=validateAnswers({answers:{motivation:['Learn a new skill'],interests:['Engineering & tech'],major:'Aerospace Engineering'}});
- const profile=studentProfile(answers);assert.equal(profile.responses.length,10);assert.equal(profile.major,'Aerospace Engineering');
+ const profile=studentProfile(answers);assert.equal(profile.responses.length,9);assert.equal(profile.major,'Aerospace Engineering');
  assert.equal(profile.responses.find(q=>q.id==='hours').value,null);
  assert.throws(()=>validateAnswers({answers:{...answers,major:'x'.repeat(81)}}));
 });

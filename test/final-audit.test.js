@@ -28,9 +28,9 @@ test('one interest or repeated fact cannot produce overconfident compatibility',
  assert.equal(compatibilityScore(assessment,club,{},[{id:'a'},{id:'b'}],['interests','motivation']),72);
 });
 
-test('documented commitment, experience and cost conflicts affect scores; unknowns do not',()=>{
- const answers={hours:'Under 2 hours',experience:'None, beginner welcome',budget:'Free only'};
- const club={...catalog[0],verifiedDetails:{weeklyHours:{value:6},experience:{value:'required'},costs:{value:{semesterUsd:60,scope:'published semester dues'}}}};
+test('documented commitment, joining and cost conflicts affect scores; unknowns do not',()=>{
+ const answers={hours:'Under 2 hours',joiningProcess:'Anyone can join',budget:'Free only'};
+ const club={...catalog[0],verifiedDetails:{weeklyHours:{value:6},joining:{value:'interview'},costs:{value:{semesterUsd:60,scope:'published semester dues'}}}};
  assert.equal(preferenceWarnings(club,answers).length,3);
  assert.deepEqual(preferenceWarnings({...club,verifiedDetails:{}},answers),[]);
  assert.equal(compatibilityScore({interests:4,goals:4,academic:null,community:4,practical:4,financial:4},club,answers,[{id:'a'},{id:'b'},{id:'c'}],['interests','motivation','budget']),52);

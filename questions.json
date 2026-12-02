@@ -1,5 +1,5 @@
 {
-  "_note": "Original ten-question quiz. Stable IDs and option strings are validated by the server. Update curated club tags if options change. Optional unknown preferences do not establish facts about organizations.",
+  "_note": "Nine-question quiz. Stable IDs and option strings are validated by the server. Update curated club tags if options change. Optional unknown preferences do not establish facts about organizations.",
   "questions": [
     {
       "id": "motivation",
@@ -118,35 +118,15 @@
       ]
     },
     {
-      "id": "vibe",
-      "type": "slider",
-      "required": false,
-      "min": 1,
-      "max": 5,
-      "default": 3,
-      "text": "What vibe do you want?",
-      "hint": "Drag the slider or use the arrow keys.",
-      "label": "Vibe",
-      "minLabel": "Relaxed and casual",
-      "maxLabel": "Competitive and high commitment",
-      "valueLabels": [
-        "Very relaxed",
-        "Relaxed",
-        "Balanced",
-        "Competitive",
-        "Very competitive"
-      ]
-    },
-    {
-      "id": "experience",
+      "id": "joiningProcess",
       "type": "single",
       "required": false,
-      "text": "How much experience do you have in your interest area?",
+      "text": "What type of joining process do you prefer?",
       "hint": "",
       "options": [
-        "None, beginner welcome",
-        "Some",
-        "A lot"
+        "Application/Interview process",
+        "Anyone can join",
+        "No preference"
       ]
     },
     {

@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { catalog, questions, validateAnswers, studentProfile, retrieveCandidates, fallbackRecommendations, validateModelResult, recommend } from '../lib/recommendations.js';
 import { allowRequest } from '../lib/rate-limit.js';
 import handler from '../api/recommendations.js';
-const engineering={motivation:['Build my resume / career','Learn a new skill'],interests:['Engineering & tech','Science & research'],college:'Engineering',majorRelated:'Yes',experience:'None, beginner welcome',hours:'2-5 hours',vibe:3};
-const music={motivation:['Explore a hobby','Make friends / social'],interests:['Arts & music'],majorRelated:"Doesn't matter",vibe:1};
+const engineering={motivation:['Build my resume / career','Learn a new skill'],interests:['Engineering & tech','Science & research'],college:'Engineering',majorRelated:'Yes',hours:'2-5 hours',joiningProcess:'Anyone can join'};
+const music={motivation:['Explore a hobby','Make friends / social'],interests:['Arts & music'],majorRelated:"Doesn't matter",joiningProcess:'No preference'};
 const service={motivation:['Give back / community service','Learn a new skill'],interests:['Service','Politics & advocacy'],majorRelated:'No',college:'Engineering'};
 test('catalog contains 20+ sourced University Park organizations, no invented logistics',()=>{
  assert.ok(catalog.length>=20); assert.equal(new Set(catalog.map(c=>c.id)).size,catalog.length);
  for(const c of catalog){ assert.equal(c.campus,'University Park'); assert.ok(!/placeholder/i.test(JSON.stringify(c))); assert.match(new URL(c.source).hostname,/(^|\.)psu\.edu$/); assert.match(new URL(c.officialUrl).hostname,/(^|\.)psu\.edu$/); assert.match(c.verifiedAt,/^2026-11-(17|18)$/); assert.ok(c.description&&c.facts.length); assert.equal(c.nextEvent,null); assert.equal(c.weeklyHours,null); assert.deepEqual(c.meetingDays,[]); for(const tag of c.interestTags)assert.ok(questions.find(q=>q.id==='interests').options.includes(tag)); }
 });
-test('all ten questions supported; answers strictly validated',()=>{
- assert.equal(questions.length,10); assert.deepEqual(validateAnswers({answers:engineering}),engineering);
+test('all nine questions supported; answers strictly validated',()=>{
+ assert.equal(questions.length,9); assert.deepEqual(validateAnswers({answers:engineering}),engineering);
  for(const answers of [{},{...engineering,interests:['Invented']},{...engineering,vibe:6},{...engineering,contact:['SMS']},{...engineering,extra:'injection'},{...engineering,motivation:['Learn a new skill','Learn a new skill']}]) assert.throws(()=>validateAnswers({answers}));
- assert.equal(studentProfile(engineering).responses.length,10);
+ assert.equal(studentProfile(engineering).responses.length,9);
 });
 test('all checkbox options can be selected together and still return recommendations',async()=>{
  const answers={...engineering};

@@ -14,7 +14,7 @@ Groq token-per-minute limits can reject rapid repeated quizzes. The UI reports t
 
 Groq can occasionally generate a response that fails schema or answer-to-evidence validation. The server provides allowed answer IDs for each fact and retries those failures at most once within the original 25-second timeout, never accepts rejected output, and never retries authentication or quota errors. One admitted quiz request can therefore use up to two provider calls; the daily request cap applies to admitted quizzes.
 
-A vanilla HTML/CSS/JavaScript quiz recommending real University Park student organizations. The original navy-and-gold interface, ten questions, hat animations, navigation and browsing remain. A Vercel function supplies real Groq ranking when configured, or explicitly labeled non-AI tag matching without a key.
+A vanilla HTML/CSS/JavaScript quiz recommending real University Park student organizations. The original navy-and-gold interface, nine questions, hat animations, navigation and browsing remain. A Vercel function supplies real Groq ranking when configured, or explicitly labeled non-AI tag matching without a key.
 
 Final audit: 108 browsable listings, 104 recommendation-eligible, four held. See [FINAL-AUDIT.md](FINAL-AUDIT.md) for source/activity limitations, link checks and the public-beta gate.
 
@@ -44,7 +44,7 @@ Key-enabled AI on Vercel fails closed if distributed rate limiting is missing. L
 ## Architecture
 
 - `index.html`, `styles.css`, `app.js`: original frontend plus asynchronous recommendation requests, retry/cancellation, source links and privacy/mode notices.
-- `questions.json`: original ten questions; IDs and option text define the API's accepted inputs.
+- `questions.json`: original nine questions; IDs and option text define the API's accepted inputs.
 - `clubs.json`: versioned curated catalog; 108 organizations sourced from Penn State publications and directories.
 - `api/clubs.js`, `lib/catalog.js`, `lib/search.js`: paginated searchable catalog and bounded candidate retrieval.
 - `scripts/import-catalog.mjs`: approved CSV, JSON or normalized API import, dry run and atomic updates.
@@ -63,7 +63,7 @@ Groq evaluates the student's overall preferences against the candidate descripti
 
 No API key: a clearly labeled non-AI fallback uses interest/goal overlap and an academic preference adjustment. It does not claim schedule, time, size or beginner suitability. With a configured key, provider errors, refusals or invalid output show a retry/browse error rather than silently switching to non-AI. Scores are estimates, not calibrated probabilities.
 
-Question 10 is now an optional semester budget. Question 4 adds a separate THON option. Other questions are unchanged. All ten responses reach Groq. Source-backed details inform matching; unknown costs are never called free, and published dues exceeding a stated budget trigger a server-generated warning and a maximum estimated score of 55. Day/hour filters remain disabled because current schedules and total weekly commitment have not been confirmed.
+Question 9 is an optional semester budget. Question 8 asks which joining process the user prefers (Application/Interview process, Anyone can join, or No preference), replacing the former vibe and experience questions. Question 4 adds a separate THON option. Checkbox questions allow all applicable options. All nine responses reach Groq. Source-backed details inform matching; unknown costs are never called free, and published dues exceeding a stated budget trigger a server-generated warning and a maximum estimated score of 55. Day/hour filters remain disabled because current schedules and total weekly commitment have not been confirmed.
 
 ## Catalog provenance and maintenance
 
@@ -112,11 +112,11 @@ Tests use synthetic profiles and controlled provider responses, not paid Groq ca
 Manual acceptance checks at desktop and phone widths:
 
 1. Load the landing page, browse clubs, search by name and filter categories.
-2. Start the quiz; Next without a required answer must show an error. Test two/three-choice limits and Back.
+2. Start the quiz; Next without a required answer must show an error. Select more than three options and test Back.
 3. Engineering: career + new skills, Engineering, major-related Yes, engineering + research interests.
-4. Music: hobbies + friends, arts/music interests, relaxed atmosphere.
+4. Music: hobbies + friends, arts/music interests, no joining-process preference.
 5. Service: community service + new skills, service + advocacy interests.
-6. Complete all ten questions and observe sorting, mode disclosure, estimates, evidence and official links. Results should change between profiles.
+6. Complete all nine questions and observe sorting, mode disclosure, estimates, evidence and official links. Results should change between profiles.
 7. Retake and open Browse before finishing: old scores and Back to my matches must be absent.
 8. Try an unavailable API, then retry; browse must remain usable. Leave during loading: late results must not overwrite the current screen.
 9. Check keyboard focus, reduced motion and no horizontal overflow at 360px.
