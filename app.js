@@ -339,24 +339,38 @@ function goBack() {
 }
 
 let aiRetryTimer;
+let automaticAIRetries = 0;
 function updateAIRetry(payload) {
   clearInterval(aiRetryTimer);
   const button = $('#retry-ai');
   button.hidden = payload.mode !== 'fallback' || !Number.isFinite(payload.retryAfterSeconds);
   if (button.hidden) return;
+  const version = requestVersion;
+  const automatic = payload.autoRetry === true && automaticAIRetries < 2;
   const readyAt = Date.now() + Math.max(0, payload.retryAfterSeconds) * 1000;
   const update = () => {
+    if (version !== requestVersion) {
+      clearInterval(aiRetryTimer);
+      button.disabled = false;
+      button.textContent = 'Retry AI with my answers';
+      return;
+    }
     const remaining = Math.max(0, Math.ceil((readyAt - Date.now()) / 1000));
     button.disabled = remaining > 0;
-    button.textContent = remaining ? `Retry AI in ${remaining}s` : 'Retry AI with my answers';
-    if (!remaining) clearInterval(aiRetryTimer);
+    button.textContent = remaining ? `${automatic ? 'AI will retry automatically' : 'Retry AI'} in ${remaining}s` : 'Retry AI with my answers';
+    if (!remaining) {
+      clearInterval(aiRetryTimer);
+      if (automatic) { automaticAIRetries++; finishQuiz(true); }
+    }
   };
   aiRetryTimer = setInterval(update, 1000);
   update();
 }
 
-async function finishQuiz() {
+async function finishQuiz(automatic = false) {
   if(requestController&&!requestController.signal.aborted)return;
+  clearInterval(aiRetryTimer);
+  if (automatic !== true) automaticAIRetries = 0;
   state.timing.quizEnd = performance.now();
   requestController?.abort();
   const controller = new AbortController();

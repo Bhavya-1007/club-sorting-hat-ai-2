@@ -41,12 +41,18 @@ test('simulated shared Redis atomically admits only one concurrent AI call and d
   calls++;const command=JSON.parse(o.body);assert.equal(command[0],'EVAL');assert.match(command[1],/redis.call\('SET'/);assert.equal(command[2],'2');
   assert.ok(!o.body.includes('Engineering & tech'));
   const result=keys.has(command[3])?'duplicate':keys.has(command[4])?'busy':'admitted';
-  if(result==='admitted'){keys.add(command[3]);keys.add(command[4]);}return {ok:true,json:async()=>({result})};
+  if(result==='admitted'){keys.add(command[3]);keys.add(command[4]);}return {ok:true,json:async()=>({result:[result,result==='admitted'?0:24]})};
  }};
  const states=await Promise.all(Array.from({length:20},(_,i)=>admitAI('test-'+i,answers,options)));
- assert.equal(states.filter(s=>s==='admitted').length,1);assert.equal(calls,20);
- assert.equal(await admitAI('test-0',answers,options),'duplicate');
+ assert.equal(states.filter(s=>s.state==='admitted').length,1);assert.equal(calls,20);
+ assert.deepEqual(await admitAI('test-0',answers,options),{state:'duplicate',retryAfterSeconds:24});
  await assert.rejects(admitAI('x',answers,{...options,fetchImpl:async()=>({ok:false})}));
+});
+test('local admission returns remaining cooldown and admits after expiration',async()=>{
+ const options={env:{},now:1000000};
+ assert.equal((await admitAI('cooldown',answers,options)).state,'admitted');
+ assert.deepEqual(await admitAI('another-user',answers,{...options,now:1050000}),{state:'busy',retryAfterSeconds:15});
+ assert.equal((await admitAI('another-user',answers,{...options,now:1065000})).state,'admitted');
 });
 test('missing production controls never call Groq; local forged IP headers cannot evade limits',async()=>{
  const saved={...process.env};
