@@ -1,6 +1,6 @@
-import { RequestError, validateAnswers, recommend } from '../lib/recommendations.js';
+import { RequestError, validateAnswers } from '../lib/recommendations.js';
 import { allowRequest } from '../lib/rate-limit.js';
-import {admitAI} from '../lib/ai-admission.js';
+import {admitAI,releaseAI} from '../lib/ai-admission.js';
 import {deterministicResult,reliableRecommendations} from '../lib/reliable-recommendations.js';
 import {emailTicket} from '../lib/email-delivery.js';
 export default async function handler(req, res) {
@@ -24,14 +24,18 @@ export default async function handler(req, res) {
     if (typeof body === 'string') { try { body=JSON.parse(body); } catch { throw new RequestError('Invalid JSON.'); } }
     const answers=validateAnswers(body);
     const ip=process.env.VERCEL ? String(req.headers['x-vercel-forwarded-for'] || 'unknown').split(',')[0].trim() : req.socket?.remoteAddress || 'local';
+    let admission;
     try{
       if (!(await allowRequest(ip))) { res.setHeader('Retry-After','600'); return send(429,{error:'Please wait a few minutes before trying another quiz.'}); }
       if(process.env.GROQ_API_KEY?.trim()){
-        const admission=await admitAI(ip,answers);
-        if(admission.state!=='admitted')return send(200,{...deterministicResult(answers,'AI is waiting for the shared request cooldown; these are temporary matches'),retryAfterSeconds:admission.retryAfterSeconds+1,autoRetry:true});
+        admission=await admitAI(ip,answers);
+        if(admission.state!=='admitted')return send(200,{...deterministicResult(answers,'this quiz already has an AI request in progress; these are temporary matches'),retryAfterSeconds:admission.retryAfterSeconds,autoRetry:true});
       }
     }catch{return send(200,deterministicResult(answers,'secure AI request controls are unavailable or not configured'));}
-    return send(200,await reliableRecommendations(answers));
+    let result;
+    try{result=await reliableRecommendations(answers);}
+    finally{try{await releaseAI(admission);}catch{/* The short lease expires if Redis is unavailable. */}}
+    return send(200,result);
   } catch(error) {
     // Never log quiz responses, credentials, or provider response bodies.
     return send(error instanceof RequestError ? error.status : 503,{error:error instanceof RequestError ? error.message : 'Recommendations are temporarily unavailable. Please retry or browse clubs.'});

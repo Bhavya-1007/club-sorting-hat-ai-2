@@ -46,18 +46,19 @@ test('retrieval is bounded and fallback permits fewer or zero results',()=>{
  assert.equal(fallbackRecommendations(catalog.filter(c=>c.id==='glee'),music).length,1);
 });
 test('real Groq Chat Completions request shape; model scores determine final order',async()=>{
- const chosen=['biotech','asabe'];let request;
+ const chosen=['biotech','acm'];let request;
  const response=await recommend(engineering,{apiKey:'test-only',fetchImpl:async(url,options)=>{
    assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');request=JSON.parse(options.body);
    return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({recommendations:chosen.map((id,i)=>({clubId:id,assessment:{interests:i?4:2,goals:3,academic:3,community:null,practical:null,financial:null},connections:[{answerId:'interests',angle:'academic',factId:`${id}:purpose`}]}))})}}]})};
  }});
  assert.equal(request.model,'openai/gpt-oss-20b');assert.equal(request.response_format.json_schema.strict,true);assert.equal(request.response_format.type,'json_schema');
- assert.equal(JSON.parse(request.messages[1].content).student.campus,'University Park');assert.equal(response.mode,'ai');assert.equal(response.recommendations[0].clubId,'asabe');
+ assert.equal(JSON.parse(request.messages[1].content).candidates.length,12);
+ assert.equal(JSON.parse(request.messages[1].content).student.campus,'University Park');assert.equal(response.mode,'ai');assert.equal(response.recommendations[0].clubId,'acm');
  assert.match(response.recommendations[0].reasons[0],/Engineering & tech/);
 });
 test('hallucinated IDs, facts, duplicate clubs, scores and skipped preferences rejected',()=>{
- const valid={clubId:'asabe',assessment:{interests:3,goals:3,academic:3,community:null,practical:null,financial:null},connections:[{answerId:'interests',answerValue:'Engineering & tech',angle:'academic',factId:'asabe:purpose'}]};
- for(const r of [{...valid,clubId:'fake'},{...valid,assessment:{...valid.assessment,interests:5}},{...valid,connections:[{answerId:'interests',factId:'glee:purpose'}]},{...valid,connections:[{answerId:'freeDays',factId:'asabe:purpose'}]}])assert.throws(()=>validateModelResult({recommendations:[r]},catalog,engineering));
+ const valid={clubId:'acm',assessment:{interests:3,goals:3,academic:3,community:null,practical:null,financial:null},connections:[{answerId:'interests',answerValue:'Engineering & tech',angle:'academic',factId:'acm:purpose'}]};
+ for(const r of [{...valid,clubId:'fake'},{...valid,assessment:{...valid.assessment,interests:5}},{...valid,connections:[{answerId:'interests',factId:'glee:purpose'}]},{...valid,connections:[{answerId:'freeDays',factId:'acm:purpose'}]}])assert.throws(()=>validateModelResult({recommendations:[r]},catalog,engineering));
  assert.throws(()=>validateModelResult({recommendations:[valid,valid]},catalog,engineering));
 });
 test('API errors, refusals, malformed and incomplete responses never masquerade as AI success',async()=>{
@@ -92,7 +93,7 @@ test('unsupported model evidence gets one bounded recovery without relaxing vali
   assert.ok(input.candidates.every(c=>!('unknown' in c)&&!('website' in c.verifiedDetails)&&!('discover' in c.verifiedDetails)));
   assert.ok(input.candidates.every(c=>c.facts.every(f=>!f.allowedAnswerIds.includes('hours'))));
   if(calls===2)assert.match(body.messages[0].content,/Previous output failed server validation/);
-  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({recommendations:[{clubId:'asabe',assessment:{interests:3,goals:3,academic:3,community:null,practical:null,financial:null},connections:[{answerId:'interests',factId:calls===1?'fake:purpose':'asabe:purpose',angle:'academic'}]}]})}}]})};
+  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({recommendations:[{clubId:'acm',assessment:{interests:3,goals:3,academic:3,community:null,practical:null,financial:null},connections:[{answerId:'interests',factId:calls===1?'fake:purpose':'acm:purpose',angle:'academic'}]}]})}}]})};
  }});
  assert.equal(result.mode,'ai');assert.equal(calls,2);assert.equal(signals[0],signals[1]);
  calls=0;

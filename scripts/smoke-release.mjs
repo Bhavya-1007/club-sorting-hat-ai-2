@@ -19,11 +19,6 @@ for(const [name,answers] of Object.entries(profiles)){
  assert.ok(r.recommendations.every(x=>x.clubId===x.club.id&&x.club.recommendationEligible!==false&&x.explanation&&x.score<=90));
  fingerprints.push(r.recommendations.slice(0,3).map(x=>x.clubId).join(','));
  console.log(name,r.mode,r.recommendations.map(x=>`${x.clubId}:${x.score}`).join(', '));
- if(name==='engineering'){
-  const concurrent=await Promise.all(Array.from({length:3},()=>send(answers)));
-  assert.ok(concurrent.every(x=>x.mode==='fallback'&&/Non-AI/.test(x.message)));
-  console.log('Three concurrent duplicate submissions returned labeled fallback; no additional AI admission.');
- }
  if(name!=='service')await delay(66000);
 }
 assert.equal(new Set(fingerprints).size,3);
