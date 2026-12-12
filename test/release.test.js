@@ -19,6 +19,17 @@ test('slow provider returns grounded fallback within its deadline',async()=>{
  const r=await reliableRecommendations(answers,{apiKey:'test',timeoutMs:25,fetchImpl:async(u,{signal})=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>resolve(success()),1000);signal.addEventListener('abort',()=>{clearTimeout(timer);reject(signal.reason);},{once:true});})});
  assert.equal(r.mode,'fallback');assert.ok(Date.now()-started<700);
 });
+test('rate limits preserve safe retry timing and authentication failures are distinct',async()=>{
+ for(const [header,expected] of [['120',120],['2',65],['invalid',65],[null,65]]){
+  const result=await reliableRecommendations(answers,{apiKey:'test',fetchImpl:async()=>({ok:false,status:429,headers:{get:()=>header}})});
+  assert.equal(result.mode,'fallback');assert.equal(result.retryAfterSeconds,expected);
+  assert.match(result.message,/Groq usage limit reached/);
+ }
+ const auth=await reliableRecommendations(answers,{apiKey:'test',fetchImpl:async()=>({ok:false,status:401})});
+ assert.match(auth.message,/authentication failed/);assert.equal(auth.retryAfterSeconds,null);
+ const network=await reliableRecommendations(answers,{apiKey:'test',sleep:async()=>{},fetchImpl:async()=>{throw new TypeError('fetch failed');}});
+ assert.match(network.message,/could not connect/);assert.equal(network.retryAfterSeconds,65);
+});
 test('production environment validation rejects missing, partial and unsafe Redis configuration',()=>{
  assert.ok(configurationIssues({VERCEL:'1'}).some(s=>s.includes('GROQ_API_KEY')));
  for(const env of [{UPSTASH_REDIS_REST_URL:'https://x.upstash.io'},{UPSTASH_REDIS_REST_URL:'http://x.upstash.io',UPSTASH_REDIS_REST_TOKEN:'test'},{AI_DAILY_REQUEST_LIMIT:'NaN'},{AI_MIN_INTERVAL_SECONDS:'0'}])assert.ok(configurationIssues(env).length);

@@ -89,6 +89,8 @@ test('unsupported model evidence gets one bounded recovery without relaxing vali
   calls++;signals.push(options.signal);
   const body=JSON.parse(options.body),input=JSON.parse(body.messages[1].content);
   assert.ok(input.candidates.every(c=>c.facts.every(f=>Array.isArray(f.allowedAnswerIds))));
+  assert.ok(input.candidates.every(c=>!('unknown' in c)&&!('website' in c.verifiedDetails)&&!('discover' in c.verifiedDetails)));
+  assert.ok(input.candidates.every(c=>c.facts.every(f=>!f.allowedAnswerIds.includes('hours'))));
   if(calls===2)assert.match(body.messages[0].content,/Previous output failed server validation/);
   return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({recommendations:[{clubId:'asabe',assessment:{interests:3,goals:3,academic:3,community:null,practical:null,financial:null},connections:[{answerId:'interests',factId:calls===1?'fake:purpose':'asabe:purpose',angle:'academic'}]}]})}}]})};
  }});

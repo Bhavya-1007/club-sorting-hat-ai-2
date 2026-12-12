@@ -338,6 +338,23 @@ function goBack() {
   renderQuestion();
 }
 
+let aiRetryTimer;
+function updateAIRetry(payload) {
+  clearInterval(aiRetryTimer);
+  const button = $('#retry-ai');
+  button.hidden = payload.mode !== 'fallback' || !Number.isFinite(payload.retryAfterSeconds);
+  if (button.hidden) return;
+  const readyAt = Date.now() + Math.max(0, payload.retryAfterSeconds) * 1000;
+  const update = () => {
+    const remaining = Math.max(0, Math.ceil((readyAt - Date.now()) / 1000));
+    button.disabled = remaining > 0;
+    button.textContent = remaining ? `Retry AI in ${remaining}s` : 'Retry AI with my answers';
+    if (!remaining) clearInterval(aiRetryTimer);
+  };
+  aiRetryTimer = setInterval(update, 1000);
+  update();
+}
+
 async function finishQuiz() {
   if(requestController&&!requestController.signal.aborted)return;
   state.timing.quizEnd = performance.now();
@@ -365,6 +382,7 @@ async function finishQuiz() {
       return { ...result, club };
     });
     $('#recommendation-status').textContent = payload.message;
+    updateAIRetry(payload);
     $('#score-note').textContent = payload.scoreNote;
     currentEmailTicket = payload.emailTicket || null;
     $('#email-form').hidden = state.results.length === 0;
@@ -620,6 +638,7 @@ async function copySummary() {
 function bindEvents() {
   $('#email-form').addEventListener('submit', emailRecommendations);
   $('#retry-recommendations').addEventListener('click', finishQuiz);
+  $('#retry-ai').addEventListener('click', finishQuiz);
   $('#loading-browse').addEventListener('click', openBrowse);
   $('#start-btn').addEventListener('click', startQuiz);
   $('#browse-start').addEventListener('click', startQuiz);

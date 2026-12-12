@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       if (!(await allowRequest(ip))) { res.setHeader('Retry-After','600'); return send(429,{error:'Please wait a few minutes before trying another quiz.'}); }
       if(process.env.GROQ_API_KEY?.trim()){
         const admission=await admitAI(ip,answers);
-        if(admission!=='admitted')return send(200,deterministicResult(answers,admission==='duplicate'?'an identical AI request was already submitted':'AI capacity is busy; please try AI again later'));
+        if(admission!=='admitted')return send(200,{...deterministicResult(answers,admission==='duplicate'?'an identical AI request was already submitted':'AI capacity is busy; please try AI again later'),retryAfterSeconds:Number(process.env.AI_MIN_INTERVAL_SECONDS)||65});
       }
     }catch{return send(200,deterministicResult(answers,'secure AI request controls are unavailable or not configured'));}
     return send(200,await reliableRecommendations(answers));
