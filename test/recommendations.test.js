@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catalog, questions, validateAnswers, studentProfile, retrieveCandidates, fallbackRecommendations, validateModelResult, recommend } from '../lib/recommendations.js';
+import { catalog, questions, validateAnswers, studentProfile, retrieveCandidates, fallbackRecommendations, validateModelResult, modelSchema, recommend } from '../lib/recommendations.js';
 import { allowRequest } from '../lib/rate-limit.js';
 import handler from '../api/recommendations.js';
 const engineering={motivation:['Build my resume / career','Learn a new skill'],interests:['Engineering & tech','Science & research'],college:'Engineering',majorRelated:'Yes',hours:'2-5 hours',joiningProcess:'Anyone can join'};
@@ -83,6 +83,23 @@ test('Groq schema-generation retry is bounded and shares one deadline',async()=>
  calls=0;
  await assert.rejects(recommend(engineering,{apiKey:'test',fetchImpl:async()=>{calls++;return {ok:false,status:401};}}));
  assert.equal(calls,1);
+});
+test('explanation labels are not requested; JSON-mode recovery still verifies evidence',async()=>{
+ const profile={motivation:['Connect with my culture or identity'],interests:['Cultural & international']};
+ const candidates=retrieveCandidates(catalog,profile,12),club=candidates[0];
+ const schema=modelSchema(candidates,profile);
+ assert.deepEqual(schema.properties.recommendations.items.properties.connections.items.required,['answerId','factId']);
+ assert.equal(schema.properties.recommendations.items.properties.connections.items.properties.angle,undefined);
+ let calls=0;
+ const output={recommendations:[{clubId:club.id,assessment:{interests:3,goals:3,academic:null,community:3,practical:null,financial:null},connections:[{answerId:'interests',factId:club.facts[0].id}]}]};
+ const result=await recommend(profile,{apiKey:'test',sleep:async()=>{},fetchImpl:async(u,o)=>{
+  const request=JSON.parse(o.body);
+  if(++calls===1){assert.equal(request.response_format.type,'json_schema');return {ok:false,status:400,json:async()=>({error:{code:'json_validate_failed'}})};}
+  assert.equal(request.response_format.type,'json_object');
+  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(output)}}]})};
+ }});
+ assert.equal(result.mode,'ai');assert.equal(calls,2);assert.match(result.recommendations[0].explanation,/Supporting evidence:/);
+ assert.throws(()=>validateModelResult({recommendations:[{...output.recommendations[0],connections:[{answerId:'interests',factId:'fake:purpose'}]}]},candidates,profile));
 });
 test('unsupported model evidence gets one bounded recovery without relaxing validation',async()=>{
  let calls=0;const signals=[];

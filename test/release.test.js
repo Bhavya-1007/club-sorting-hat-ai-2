@@ -28,7 +28,14 @@ test('rate limits preserve safe retry timing and authentication failures are dis
  const auth=await reliableRecommendations(answers,{apiKey:'test',fetchImpl:async()=>({ok:false,status:401})});
  assert.match(auth.message,/authentication failed/);assert.equal(auth.retryAfterSeconds,null);
  const network=await reliableRecommendations(answers,{apiKey:'test',sleep:async()=>{},fetchImpl:async()=>{throw new TypeError('fetch failed');}});
- assert.match(network.message,/could not connect/);assert.equal(network.retryAfterSeconds,65);
+ assert.match(network.message,/could not connect/);assert.equal(network.retryAfterSeconds,0);
+});
+test('schema and evidence failures are distinguishable and do not impose a fake cooldown',async()=>{
+ const schema=await reliableRecommendations(answers,{apiKey:'test',sleep:async()=>{},fetchImpl:async()=>({ok:false,status:400,json:async()=>({error:{code:'json_validate_failed'}})})});
+ assert.equal(schema.failureCode,'provider_schema');assert.equal(schema.retryAfterSeconds,0);
+ assert.match(schema.message,/invalid recommendation format/);
+ const evidence=await reliableRecommendations(answers,{apiKey:'test',sleep:async()=>{},fetchImpl:async()=>({ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({recommendations:[{...valid.recommendations[0],connections:[{answerId:'interests',factId:'invented'}]}]})}}]})})});
+ assert.equal(evidence.failureCode,'response_validation');assert.equal(evidence.retryAfterSeconds,0);
 });
 test('production environment validation rejects missing, partial and unsafe Redis configuration',()=>{
  assert.ok(configurationIssues({VERCEL:'1'}).some(s=>s.includes('GROQ_API_KEY')));
